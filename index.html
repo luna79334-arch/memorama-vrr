@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Memorama 3D A-Frame</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script>
+      // Lógica del Juego
+      let firstCard = null;
+      let secondCard = null;
+      let canFlip = true;
+      let matches = 0;
+      let score = 0;
+
+      AFRAME.registerComponent('card-click', {
+        init: function () {
+          this.el.addEventListener('click', () => {
+            if (!canFlip || this.el.getAttribute('data-flipped') === 'true') return;
+
+            // Animar rotación (voltear)
+            this.el.setAttribute('animation', {
+              property: 'rotation',
+              to: '0 180 0',
+              dur: 500
+            });
+            this.el.setAttribute('data-flipped', 'true');
+
+            if (!firstCard) {
+              firstCard = this.el;
+            } else {
+              secondCard = this.el;
+              checkMatch();
+            }
+          });
+        }
+      });
+
+      function checkMatch() {
+        canFlip = false;
+        const id1 = firstCard.getAttribute('data-id');
+        const id2 = secondCard.getAttribute('data-id');
+
+        if (id1 === id2) {
+          matches++;
+          score += 10;
+          updateUI();
+          resetTurn(true);
+        } else {
+          setTimeout(() => {
+            firstCard.setAttribute('animation', { property: 'rotation', to: '0 0 0', dur: 500 });
+            secondCard.setAttribute('animation', { property: 'rotation', to: '0 0 0', dur: 500 });
+            firstCard.setAttribute('data-flipped', 'false');
+            secondCard.setAttribute('data-flipped', 'false');
+            resetTurn(false);
+          }, 1000);
+        }
+      }
+
+      function resetTurn(isMatch) {
+        firstCard = null;
+        secondCard = null;
+        canFlip = true;
+        if (matches === 4) {
+          document.querySelector('#msg').setAttribute('value', '¡Ganaste! Score: ' + score);
+        }
+      }
+
+      function updateUI() {
+        document.querySelector('#scoreText').setAttribute('value', 'Score: ' + score);
+      }
+
+      window.resetGame = function() {
+        location.reload(); 
+      };
+    </script>
+  </head>
+  <body>
+    <a-scene device-orientation-permission-ui="enabled: true">
+      
+      <a-assets>
+        <img id="img1" src="https://es.cravingsjournal.com/wp-content/uploads/2021/04/croissants-4-1.jpg">
+        <img id="img2" src="https://happyvegannie.com/wp-content/uploads/2023/06/IMG_0040_web_Thumbnail-Blog-1.jpg">
+        <img id="img3" src="https://http2.mlstatic.com/D_NQ_NP_878723-CBT80476200348_112024-O-nonnyer-disfraz-de-mimo-para-hombre-traje-de-artista-france.webp">
+        <img id="img4" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEeZ2Xt29hZKi-vM5uYAPf03tLOPuRWuJ4YA&s">
+        <img id="backSide" src="https://images.wikidexcdn.net/mwuploads/wikidex/thumb/9/94/latest/20230212115022/Parte_trasera_carta_de_Pok%C3%A9mon.png/180px-Parte_trasera_carta_de_Pok%C3%A9mon.png">
+        
+        <img id="skyTexture" src="images/sky.jpg">
+        <audio id="audioSource" src="audio.mp3" preload="auto"></audio>
+      </a-assets>
+
+      <a-camera position="0 1.6 4">
+        <a-entity cursor="fuse: true; fuseTimeout: 1500"
+                  position="0 0 -1"
+                  geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+                  material="color: black; shader: flat"
+                  animation__fusing="property: scale; startEvents: fusing; easing: easeInCubic; dur: 1500; from: 1 1 1; to: 0.1 0.1 0.1"
+                  animation__mouseleave="property: scale; startEvents: mouseleave; easing: easeInCubic; dur: 500; to: 1 1 1">
+        </a-entity>
+      </a-camera>
+
+      <a-text id="scoreText" value="Score: 0" position="-1 3 -3" color="black" width="5"></a-text>
+      <a-text id="msg" value="Encuentra las parejas" position="-1.5 2.5 -3" color="blue" width="4"></a-text>
+
+      <a-entity id="resetBtn" geometry="primitive: plane; width: 1; height: 0.4" 
+                material="color: #FF4444" position="2 3 -3"
+                onclick="resetGame()">
+        <a-text value="REINICIAR" align="center" color="white" width="3"></a-text>
+      </a-entity>
+
+      <a-entity position="-1.5 0.5 -3">
+        
+        <a-entity card-click class="card" data-id="1" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="0 1 0" material="src: #backSide">
+            <a-image src="#img1" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+        <a-entity card-click class="card" data-id="1" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="1 1 0" material="src: #backSide">
+            <a-image src="#img1" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+
+        <a-entity card-click class="card" data-id="2" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="2 1 0" material="src: #backSide">
+            <a-image src="#img2" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+        <a-entity card-click class="card" data-id="2" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="3 1 0" material="src: #backSide">
+            <a-image src="#img2" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+
+        <a-entity card-click class="card" data-id="3" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="0 -0.5 0" material="src: #backSide">
+            <a-image src="#img3" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+        <a-entity card-click class="card" data-id="3" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="1 -0.5 0" material="src: #backSide">
+            <a-image src="#img3" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+
+        <a-entity card-click class="card" data-id="4" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="2 -0.5 0" material="src: #backSide">
+            <a-image src="#img4" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+        <a-entity card-click class="card" data-id="4" data-flipped="false" geometry="primitive: box; width: 0.8; height: 1.2; depth: 0.05" position="3 -0.5 0" material="src: #backSide">
+            <a-image src="#img4" rotation="0 180 0" position="0 0 -0.03" width="0.8" height="1.2"></a-image>
+        </a-entity>
+
+      </a-entity>
+
+      <a-sphere position="0 1.6 -5" radius="0.5" color="red" sound="src: #audioSource; autoplay: true; loop: true; positional: true; rolloffFactor: 1; volume: 5"></a-sphere>
+
+      <a-sky src="#skyTexture"></a-sky>
+    </a-scene>
+  </body>
+</html>
